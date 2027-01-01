@@ -3,7 +3,7 @@
 Prepared for: Elunyu Aaron, Systems Administrator, Bethesda Hospital Soroti
 Date: 1 January 2027
 File to upload: `bethesda-child.zip` (in this project folder)
-Version: 1.2.1
+Version: 1.2.2
 
 ---
 
@@ -103,6 +103,10 @@ Your live management page has no photos for Dr Emuku Juventine and Dr Elizabeth 
 5. Click **Publish**.
 
 **Keep the photo and the name together.** If you change a name, also change the photo, so the face and the name match the same person.
+
+**Design of the cards (update 1.2.2):** each card is white with rounded corners and a soft shadow. A thin green-to-lime line sits at the bottom of the photo. The role is small red capital letters under the name. On a computer, the card lifts a little and the photo zooms a little when the mouse is over it. If a visitor turned on "reduce motion", the card does not move. The section also keeps 4 columns on a wide screen, 2 columns on a tablet and 1 column on a phone.
+
+The theme folder now has a `screenshot.png` (1200 x 900). WordPress shows it in **Appearance > Themes**, so the theme is easy to find in the list.
 
 ---
 

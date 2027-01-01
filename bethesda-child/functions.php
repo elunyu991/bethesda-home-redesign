@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Enqueue parent stylesheet, Google Fonts, and the home page assets.
  */
 function bethesda_child_enqueue_assets() {
-	$version = '1.2.1';
+	$version = '1.2.2';
 
 	// Parent stylesheet.
 	if ( function_exists( 'get_template_directory_uri' ) ) {
