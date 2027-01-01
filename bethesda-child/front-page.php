@@ -116,7 +116,7 @@ for ( $bhs_i = 1; $bhs_i <= 4; $bhs_i++ ) {
 		$bhs_team[] = array(
 			'name'  => $bhs_tn,
 			'role'  => bethesda_child_mod( 'bhs_team' . $bhs_i . '_role' ),
-			'photo' => bethesda_child_mod( 'bhs_team' . $bhs_i . '_photo' ),
+			'photo' => bethesda_child_team_photo( $bhs_i ),
 		);
 	}
 }
@@ -571,12 +571,14 @@ if ( function_exists( 'wp_body_open' ) ) {
 			<?php foreach ( $bhs_team as $bhs_t ) : ?>
 			<div class="bhs-member">
 				<?php if ( '' !== trim( $bhs_t['photo'] ) ) : ?>
-					<div class="bhs-member-photo"><img src="<?php echo esc_url( $bhs_t['photo'] ); ?>" alt="<?php echo esc_attr( $bhs_t['name'] ); ?>" width="96" height="96" loading="lazy"></div>
+					<div class="bhs-member-photo"><img src="<?php echo esc_url( $bhs_t['photo'] ); ?>" alt="<?php echo esc_attr( $bhs_t['name'] ); ?>" width="500" height="500" loading="lazy"></div>
 				<?php else : ?>
 					<div class="bhs-avatar" aria-hidden="true"><?php echo esc_html( bethesda_child_initials( $bhs_t['name'] ) ); ?></div>
 				<?php endif; ?>
-				<h3><?php echo esc_html( $bhs_t['name'] ); ?></h3>
-				<p><?php echo esc_html( $bhs_t['role'] ); ?></p>
+				<div class="bhs-member-body">
+					<h3><?php echo esc_html( $bhs_t['name'] ); ?></h3>
+					<p><?php echo esc_html( $bhs_t['role'] ); ?></p>
+				</div>
 			</div>
 			<?php endforeach; ?>
 		</div>

@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Enqueue parent stylesheet, Google Fonts, and the home page assets.
  */
 function bethesda_child_enqueue_assets() {
-	$version = '1.2.0';
+	$version = '1.2.1';
 
 	// Parent stylesheet.
 	if ( function_exists( 'get_template_directory_uri' ) ) {
@@ -277,19 +277,20 @@ function bethesda_child_home_defaults() {
 		'bhs_event3_text'      => __( 'Sample card. Replace with a real hospital event or health day.', 'bethesda-child' ),
 		'bhs_event3_link'      => '',
 
-		// Team. Names and roles come from the live Hospital Management Team page.
-		'bhs_team1_name'       => __( 'Dr Emuku Juventine', 'bethesda-child' ),
-		'bhs_team1_role'       => __( 'Managing Director', 'bethesda-child' ),
-		'bhs_team1_photo'      => '',
-		'bhs_team2_name'       => __( 'Dr Elizabeth Akurut', 'bethesda-child' ),
-		'bhs_team2_role'       => __( 'Paediatrician / Director', 'bethesda-child' ),
-		'bhs_team2_photo'      => '',
+		// Team. Names, roles and photos come from the live home page "Our Team" row.
+		// Photo 0 = use the built-in team photo in assets/img/.
+		'bhs_team1_name'       => __( 'Sarah Amayo', 'bethesda-child' ),
+		'bhs_team1_role'       => __( 'Nurse', 'bethesda-child' ),
+		'bhs_team1_photo'      => 0,
+		'bhs_team2_name'       => __( 'Stella Asima', 'bethesda-child' ),
+		'bhs_team2_role'       => __( 'Nurse', 'bethesda-child' ),
+		'bhs_team2_photo'      => 0,
 		'bhs_team3_name'       => __( 'Mr Emmanuel Wamala', 'bethesda-child' ),
 		'bhs_team3_role'       => __( 'Accountant', 'bethesda-child' ),
-		'bhs_team3_photo'      => '',
+		'bhs_team3_photo'      => 0,
 		'bhs_team4_name'       => __( 'Ms Diana Agwang', 'bethesda-child' ),
 		'bhs_team4_role'       => __( 'Human Resource / Finance Manager', 'bethesda-child' ),
-		'bhs_team4_photo'      => '',
+		'bhs_team4_photo'      => 0,
 
 		// Patient voices (example text to replace with real, consented words).
 		'bhs_voice1_quote'     => __( 'Example text: the nurses were kind and explained my care clearly. Replace this with a real patient quote, used with permission.', 'bethesda-child' ),
@@ -413,6 +414,47 @@ function bethesda_child_hero_photo( $index ) {
 		'url'    => $sample,
 		'sample' => true,
 	);
+}
+
+/**
+ * File addresses of the built-in team photos.
+ *
+ * @return array Staff number => photo address.
+ */
+function bethesda_child_team_sample_urls() {
+	$base = get_stylesheet_directory_uri() . '/assets/img/';
+	return array(
+		1 => $base . 'team-1.jpg',
+		2 => $base . 'team-2.jpg',
+		3 => $base . 'team-3.jpg',
+		4 => $base . 'team-4.jpg',
+	);
+}
+
+/**
+ * Get one team photo. Uses the media library photo when set,
+ * else the built-in team photo.
+ *
+ * @param int $index Staff number (1 to 4).
+ * @return string Photo address, or empty string.
+ */
+function bethesda_child_team_photo( $index ) {
+	$index   = (int) $index;
+	$samples = bethesda_child_team_sample_urls();
+	$sample  = isset( $samples[ $index ] ) ? $samples[ $index ] : '';
+	$id      = absint( bethesda_child_mod( 'bhs_team' . $index . '_photo' ) );
+
+	if ( $id && function_exists( 'wp_get_attachment_image_url' ) ) {
+		$url = wp_get_attachment_image_url( $id, 'medium' );
+		if ( ! $url ) {
+			$url = wp_get_attachment_image_url( $id, 'full' );
+		}
+		if ( $url ) {
+			return $url;
+		}
+	}
+
+	return $sample;
 }
 
 /**
@@ -585,16 +627,12 @@ function bethesda_child_customize_register( $wp_customize ) {
 			'fields' => array(
 				'bhs_team1_name'  => array( 'text', __( 'Staff 1: name', 'bethesda-child' ) ),
 				'bhs_team1_role'  => array( 'text', __( 'Staff 1: role', 'bethesda-child' ) ),
-				'bhs_team1_photo' => array( 'url', __( 'Staff 1: photo address (optional)', 'bethesda-child' ) ),
 				'bhs_team2_name'  => array( 'text', __( 'Staff 2: name', 'bethesda-child' ) ),
 				'bhs_team2_role'  => array( 'text', __( 'Staff 2: role', 'bethesda-child' ) ),
-				'bhs_team2_photo' => array( 'url', __( 'Staff 2: photo address (optional)', 'bethesda-child' ) ),
 				'bhs_team3_name'  => array( 'text', __( 'Staff 3: name', 'bethesda-child' ) ),
 				'bhs_team3_role'  => array( 'text', __( 'Staff 3: role', 'bethesda-child' ) ),
-				'bhs_team3_photo' => array( 'url', __( 'Staff 3: photo address (optional)', 'bethesda-child' ) ),
 				'bhs_team4_name'  => array( 'text', __( 'Staff 4: name', 'bethesda-child' ) ),
 				'bhs_team4_role'  => array( 'text', __( 'Staff 4: role', 'bethesda-child' ) ),
-				'bhs_team4_photo' => array( 'url', __( 'Staff 4: photo address (optional)', 'bethesda-child' ) ),
 			),
 		),
 		'bhs_sec_voices'    => array(
@@ -666,6 +704,35 @@ function bethesda_child_customize_register( $wp_customize ) {
 				)
 			);
 			$control_priority += 10;
+		}
+	}
+
+	// Team photos: one Media Library control for each staff card.
+	for ( $n = 1; $n <= 4; $n++ ) {
+		$photo_key = 'bhs_team' . $n . '_photo';
+		$wp_customize->add_setting(
+			$photo_key,
+			array(
+				'default'           => isset( $defaults[ $photo_key ] ) ? $defaults[ $photo_key ] : 0,
+				'sanitize_callback' => 'absint',
+				'transport'         => 'refresh',
+			)
+		);
+		if ( class_exists( 'WP_Customize_Media_Control' ) ) {
+			$wp_customize->add_control(
+				new WP_Customize_Media_Control(
+					$wp_customize,
+					$photo_key,
+					array(
+						/* translators: %d: staff number. */
+						'label'       => sprintf( __( 'Staff %d: photo', 'bethesda-child' ), $n ),
+						'description' => __( 'Choose a photo from the media library. Leave empty to use the built-in team photo.', 'bethesda-child' ),
+						'section'     => 'bhs_sec_team',
+						'mime_type'   => 'image',
+						'priority'    => 10 + ( ( $n - 1 ) * 20 ) + 15,
+					)
+				)
+			);
 		}
 	}
 }

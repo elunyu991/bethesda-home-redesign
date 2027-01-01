@@ -3,7 +3,7 @@
 Prepared for: Elunyu Aaron, Systems Administrator, Bethesda Hospital Soroti
 Date: 1 January 2027
 File to upload: `bethesda-child.zip` (in this project folder)
-Version: 1.2.0
+Version: 1.2.1
 
 ---
 
@@ -30,7 +30,7 @@ The home page now has 8 more sections. All 6 old blocks (top bar, header, hero, 
 5. Why Bethesda.
 6. **Latest news and updates** (3 latest posts, or a fallback list when there are no posts).
 7. **Upcoming events and health days** (3 cards).
-8. **Meet our team** (4 staff cards).
+8. **Meet our team** (4 staff cards with photos).
 9. **Patient voices** (3 quotes).
 10. **Insurance partners band** (link to `/insurance-partners/`).
 11. **Visiting hours and location** (with an "Open in Google Maps" link).
@@ -76,6 +76,33 @@ The hero is now a full-width photo slideshow with **4 slides**. Each slide fills
 To remove a slide: clear its label, headline and text. The theme then skips it.
 
 **Built-in sample photos:** the 4 photos in the zip are samples. They are AI-made pictures, not real Bethesda staff or patients. A small tag on the slide says "Sample photo: replace". The tag goes away when you choose a real photo in the Customizer.
+
+---
+
+## 1d. What update 1.2.1 adds: photos in "Meet our team"
+
+The 4 staff cards now show a **photo** at the top of each card. The photo fills the top of the card, so the face is easy to see. Under the photo are the name and the role.
+
+The 4 staff cards now show the same people as the "Our Team" row on your live home page. The 4 photos are the photos from your live site (`/wp-content/uploads/2022/02/`), copied and compressed into the theme folder (`assets/img/team-1.jpg` to `team-4.jpg`, 16 KB to 27 KB each). Names, roles and photos checked 1 January 2027.
+
+| Card | Name | Role | Photo file |
+|---|---|---|---|
+| 1 | Sarah Amayo | Nurse | `team-1.jpg` |
+| 2 | Stella Asima | Nurse | `team-2.jpg` |
+| 3 | Mr Emmanuel Wamala | Accountant | `team-3.jpg` |
+| 4 | Ms Diana Agwang | Human Resource / Finance Manager | `team-4.jpg` |
+
+Your live management page has no photos for Dr Emuku Juventine and Dr Elizabeth Akurut. They stay on the management page. If you want them on the home page, add them in the Customizer and add their photos.
+
+### How to change a staff photo
+
+1. Go to **Appearance > Customize > Bethesda Home Page**.
+2. Open **Meet our team**.
+3. **Staff N: photo**: click **Select image** (or **Change image**) and pick a photo from the Media Library. A square photo works best (for example 500 x 500 pixels). Leave it empty to use the built-in team photo.
+4. Change the **Staff N: name** and **Staff N: role** fields if needed. Clear a Name field to hide that card.
+5. Click **Publish**.
+
+**Keep the photo and the name together.** If you change a name, also change the photo, so the face and the name match the same person.
 
 ---
 
@@ -206,7 +233,7 @@ The home page never shows a made-up fact as real. The items below are samples, o
 | Stat 4 | Ambulance — On call, day and night | Stats band | Confirm. The ambulance number is on the site. |
 | Fallback news cards (3) | Free immunization every Monday; services open 24 hours; ambulance on call | Latest news and fallback updates | These show ONLY when there are no WordPress posts. They use facts from your live site and news posts. Check them. |
 | Event cards (3) | "Health day (sample)", "Health talk (sample)", "Community outreach (sample)" | Upcoming events and health days | All 3 are samples. Replace them with real events or health days. Clear a Title field to hide that card. |
-| Team cards (4) | Dr Emuku Juventine (Managing Director), Dr Elizabeth Akurut (Paediatrician / Director), Mr Emmanuel Wamala (Accountant), Ms Diana Agwang (Human Resource / Finance Manager) | Meet our team | Real names and roles from your live `/hospital-management-team/` page (checked 1 January 2027). Confirm they are still right. The live site has no staff photos, so cards show initials. The Photo address field is optional. |
+| Team cards (4) | Sarah Amayo (Nurse), Stella Asima (Nurse), Mr Emmanuel Wamala (Accountant), Ms Diana Agwang (Human Resource / Finance Manager), each with a photo | Meet our team | Names, roles and photos come from your live home page "Our Team" row (checked 1 January 2027). The photos are your own public staff photos, copied into the theme and compressed. Confirm the 4 people are still on the team. To change a person, change the name, the role and the photo together (the photo field now uses the Media Library). |
 | Patient voices (3) | Text that starts "Example text: ..."; names like "Patient, maternity ward (example)" | Patient voices | All 3 are examples. Replace them with real words from patients who agreed in writing. Clear a Quote field to hide that card. |
 | Insurance partner names | AAR, ICEA, UAP, Sanlam, Prudential, Liberty, Jubilee, Henner, Britam Uganda, MSH International, International Medical Link, Case Medinsurance | Insurance partners band | Read from the logos on your live `/insurance-partners/` page. Confirm the list is current and spelled right. |
 | Visiting hours | "Placeholder: visiting hours are not published on the current site..." | Visiting hours and location | Your live Visitors page is empty, so there are no hours to copy. Put the real visiting hours here. |

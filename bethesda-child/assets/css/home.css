@@ -1776,21 +1776,33 @@ body.bhs-home .bhs-member {
 	background: #fff;
 	border: 1px solid var(--bhs-line);
 	border-radius: var(--bhs-radius);
-	padding: 28px 22px;
+	padding: 0;
+	overflow: hidden;
 	text-align: center;
 }
 
-body.bhs-home .bhs-avatar,
 body.bhs-home .bhs-member-photo {
-	width: 96px;
-	height: 96px;
-	border-radius: 50%;
-	margin: 0 auto 16px;
-	border: 3px solid #f1f6ec;
+	width: 100%;
+	aspect-ratio: 1 / 1;
+	background: #eaf4e0;
+	border-bottom: 3px solid #f1f6ec;
 	overflow: hidden;
 }
 
+body.bhs-home .bhs-member-photo img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
 body.bhs-home .bhs-avatar {
+	width: 96px;
+	height: 96px;
+	border-radius: 50%;
+	margin: 24px auto 0;
+	border: 3px solid #f1f6ec;
+	overflow: hidden;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -1802,15 +1814,8 @@ body.bhs-home .bhs-avatar {
 	letter-spacing: .5px;
 }
 
-body.bhs-home .bhs-member-photo {
-	background: #eaf4e0;
-}
-
-body.bhs-home .bhs-member-photo img {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-	display: block;
+body.bhs-home .bhs-member-body {
+	padding: 20px 18px 24px;
 }
 
 body.bhs-home .bhs-member h3 {

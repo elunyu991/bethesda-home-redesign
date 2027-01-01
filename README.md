@@ -19,5 +19,7 @@ Build 2 adds 8 sections: announcement bar, stats band, latest news and updates, 
 Build 3 (version 1.2.0) changes the hero to a full-width photo slideshow with 4 slides. Each slide has its own photo, label, headline, one line of text and one button. It fades every 6 seconds, has dots and a pause/play button, loads slides 2 to 4 only when needed, and respects reduced motion. Plain JavaScript, no jQuery and no slider plugin.
 Then the red call band and footer.
 
+Build 3.1 (version 1.2.1) adds photos to the 4 "Meet our team" cards. The photos are the hospital's own public team photos from the live home page "Our Team" row (Sarah Amayo, Stella Asima, Mr Emmanuel Wamala, Ms Diana Agwang), compressed into `assets/img/team-1.jpg` to `team-4.jpg`. Each staff photo is now chosen from the Media Library in the Customizer.
+
 All editable text and the 4 slide photos are in WordPress: Appearance > Customize > **Bethesda Home Page**.
 The 4 photos in the zip are sample photos (AI-made). Replace them with real Bethesda photos you have consent to use.
