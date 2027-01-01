@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Enqueue parent stylesheet, Google Fonts, and the home page assets.
  */
 function bethesda_child_enqueue_assets() {
-	$version = '1.1.0';
+	$version = '1.2.0';
 
 	// Parent stylesheet.
 	if ( function_exists( 'get_template_directory_uri' ) ) {
@@ -195,6 +195,35 @@ function bethesda_child_icon( $name ) {
  */
 function bethesda_child_home_defaults() {
 	$defaults = array(
+		// Hero slideshow. Slide 1 keeps the current hero text. Photo 0 = use the built-in sample photo.
+		'bhs_hero1_photo'      => 0,
+		'bhs_hero1_label'      => __( 'Trusted Healthcare in Soroti', 'bethesda-child' ),
+		'bhs_hero1_headline'   => __( 'Your health,<br>in <em>caring</em> hands.', 'bethesda-child' ),
+		'bhs_hero1_text'       => __( 'Bethesda Hospital Soroti offers quality medical care close to home. From maternity and surgery to dental and physiotherapy, our team is here for you and your family.', 'bethesda-child' ),
+		'bhs_hero1_button'     => __( 'Book Appointment', 'bethesda-child' ),
+		'bhs_hero1_link'       => bethesda_child_page_url( 'request-an-appointment' ),
+
+		'bhs_hero2_photo'      => 0,
+		'bhs_hero2_label'      => __( 'Maternity and Child Care', 'bethesda-child' ),
+		'bhs_hero2_headline'   => __( 'Safe care for <em>mother</em> and baby.', 'bethesda-child' ),
+		'bhs_hero2_text'       => __( 'Antenatal care, safe delivery and postnatal support, close to home.', 'bethesda-child' ),
+		'bhs_hero2_button'     => __( 'Explore Maternity', 'bethesda-child' ),
+		'bhs_hero2_link'       => bethesda_child_page_url( 'maternity' ),
+
+		'bhs_hero3_photo'      => 0,
+		'bhs_hero3_label'      => __( 'Open Every Day', 'bethesda-child' ),
+		'bhs_hero3_headline'   => __( 'Here for you, <em>day and night</em>.', 'bethesda-child' ),
+		'bhs_hero3_text'       => __( 'Outpatient and emergency services are open 24 hours a day, every day.', 'bethesda-child' ),
+		'bhs_hero3_button'     => __( 'Request an Appointment', 'bethesda-child' ),
+		'bhs_hero3_link'       => bethesda_child_page_url( 'request-an-appointment' ),
+
+		'bhs_hero4_photo'      => 0,
+		'bhs_hero4_label'      => __( 'Ambulance and Outreach', 'bethesda-child' ),
+		'bhs_hero4_headline'   => __( 'Help that <em>reaches</em> you.', 'bethesda-child' ),
+		'bhs_hero4_text'       => __( 'Our ambulance line is on call day and night. Call +256 704 088 128.', 'bethesda-child' ),
+		'bhs_hero4_button'     => __( 'Call Ambulance', 'bethesda-child' ),
+		'bhs_hero4_link'       => 'tel:+256704088128',
+
 		// Announcement bar.
 		'bhs_announce_text'    => __( 'New ultrasound machine in maternity, January 2027', 'bethesda-child' ),
 		'bhs_announce_date'    => __( 'January 2027', 'bethesda-child' ),
@@ -327,6 +356,66 @@ function bethesda_child_initials( $name ) {
 }
 
 /**
+ * Allow only a line break and an emphasis tag in a hero headline.
+ *
+ * @param string $value Raw headline.
+ * @return string
+ */
+function bethesda_child_sanitize_hero_headline( $value ) {
+	return wp_kses(
+		(string) $value,
+		array(
+			'br' => array(),
+			'em' => array(),
+		)
+	);
+}
+
+/**
+ * File addresses of the built-in sample hero photos.
+ *
+ * @return array Slide number => photo address.
+ */
+function bethesda_child_hero_sample_urls() {
+	$base = get_stylesheet_directory_uri() . '/assets/img/';
+	return array(
+		1 => $base . 'hero.jpg',
+		2 => $base . 'hero-2.jpg',
+		3 => $base . 'hero-3.jpg',
+		4 => $base . 'hero-4.jpg',
+	);
+}
+
+/**
+ * Get one hero slide photo. Uses the media library photo when set,
+ * else the built-in sample photo.
+ *
+ * @param int $index Slide number (1 to 4).
+ * @return array Photo address and a flag that says it is a sample photo.
+ */
+function bethesda_child_hero_photo( $index ) {
+	$index   = (int) $index;
+	$samples = bethesda_child_hero_sample_urls();
+	$sample  = isset( $samples[ $index ] ) ? $samples[ $index ] : $samples[1];
+	$id      = absint( bethesda_child_mod( 'bhs_hero' . $index . '_photo' ) );
+
+	if ( $id && function_exists( 'wp_get_attachment_image_url' ) ) {
+		$url = wp_get_attachment_image_url( $id, 'full' );
+		if ( $url ) {
+			return array(
+				'url'    => $url,
+				'sample' => ( 0 === strpos( $url, get_stylesheet_directory_uri() . '/assets/img/hero' ) ),
+			);
+		}
+	}
+
+	return array(
+		'url'    => $sample,
+		'sample' => true,
+	);
+}
+
+/**
  * Add the home page settings to the WordPress Customizer.
  *
  * @param WP_Customize_Manager $wp_customize Customizer object.
@@ -342,6 +431,90 @@ function bethesda_child_customize_register( $wp_customize ) {
 			'priority'    => 30,
 		)
 	);
+
+	// Hero slideshow: 4 slides. Each slide has a photo from the media library and its own text.
+	$hero_priority = 4;
+	for ( $n = 1; $n <= 4; $n++ ) {
+		$section_id = 'bhs_sec_hero' . $n;
+		$wp_customize->add_section(
+			$section_id,
+			array(
+				/* translators: %d: slide number. */
+				'title'       => sprintf( __( 'Hero slide %d', 'bethesda-child' ), $n ),
+				'panel'       => 'bhs_home_panel',
+				'description' => __( 'A full-width background photo with a small label, a headline, one line of text and one button. Use a wide (landscape) photo, at least 1600 pixels wide.', 'bethesda-child' ),
+				'priority'    => $hero_priority,
+			)
+		);
+		$hero_priority += 1;
+
+		$photo_key = 'bhs_hero' . $n . '_photo';
+		$wp_customize->add_setting(
+			$photo_key,
+			array(
+				'default'           => isset( $defaults[ $photo_key ] ) ? $defaults[ $photo_key ] : 0,
+				'sanitize_callback' => 'absint',
+				'transport'         => 'refresh',
+			)
+		);
+		if ( class_exists( 'WP_Customize_Media_Control' ) ) {
+			$wp_customize->add_control(
+				new WP_Customize_Media_Control(
+					$wp_customize,
+					$photo_key,
+					array(
+						/* translators: %d: slide number. */
+						'label'       => sprintf( __( 'Slide %d: background photo', 'bethesda-child' ), $n ),
+						'description' => __( 'Choose a photo from the media library. Leave empty to use the built-in sample photo.', 'bethesda-child' ),
+						'section'     => $section_id,
+						'mime_type'   => 'image',
+						'priority'    => 10,
+					)
+				)
+			);
+		}
+
+		$hero_fields          = array(
+			'label'    => array( 'text', __( 'Small label above the headline', 'bethesda-child' ) ),
+			'headline' => array( 'headline', __( 'Headline', 'bethesda-child' ) ),
+			'text'     => array( 'textarea', __( 'One short line of text', 'bethesda-child' ) ),
+			'button'   => array( 'text', __( 'Button text', 'bethesda-child' ) ),
+			'link'     => array( 'url', __( 'Button link', 'bethesda-child' ) ),
+		);
+		$hero_control_priority = 20;
+		foreach ( $hero_fields as $suffix => $field ) {
+			$key      = 'bhs_hero' . $n . '_' . $suffix;
+			$type     = $field[0];
+			$sanitize = 'sanitize_text_field';
+			if ( 'textarea' === $type ) {
+				$sanitize = 'sanitize_textarea_field';
+			} elseif ( 'url' === $type ) {
+				$sanitize = 'esc_url_raw';
+			} elseif ( 'headline' === $type ) {
+				$sanitize = 'bethesda_child_sanitize_hero_headline';
+				$type     = 'text';
+			}
+			$wp_customize->add_setting(
+				$key,
+				array(
+					'default'           => isset( $defaults[ $key ] ) ? $defaults[ $key ] : '',
+					'sanitize_callback' => $sanitize,
+					'transport'         => 'refresh',
+				)
+			);
+			$wp_customize->add_control(
+				$key,
+				array(
+					'label'       => $field[1],
+					'description' => ( 'headline' === $suffix ) ? __( 'Type <br> for a new line. Put <em>word</em> around one word to show it in lime green.', 'bethesda-child' ) : '',
+					'section'     => $section_id,
+					'type'        => $type,
+					'priority'    => $hero_control_priority,
+				)
+			);
+			$hero_control_priority += 10;
+		}
+	}
 
 	$groups = array(
 		'bhs_sec_announce'  => array(

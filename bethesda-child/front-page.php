@@ -21,6 +21,43 @@ $bhs_amb_raw   = '+256704088128';
 $bhs_book_url = bethesda_child_page_url( 'request-an-appointment' );
 
 // Editable home page content from the Customizer (Appearance > Customize).
+// Hero slideshow: up to 4 slides, each with its own photo and text.
+$bhs_hero_slides = array();
+for ( $bhs_i = 1; $bhs_i <= 4; $bhs_i++ ) {
+	$bhs_h_label = bethesda_child_mod( 'bhs_hero' . $bhs_i . '_label' );
+	$bhs_h_head  = bethesda_child_mod( 'bhs_hero' . $bhs_i . '_headline' );
+	$bhs_h_text  = bethesda_child_mod( 'bhs_hero' . $bhs_i . '_text' );
+	$bhs_h_btn   = bethesda_child_mod( 'bhs_hero' . $bhs_i . '_button' );
+	$bhs_h_link  = bethesda_child_mod( 'bhs_hero' . $bhs_i . '_link' );
+	if ( '' === trim( $bhs_h_label ) && '' === trim( $bhs_h_head ) && '' === trim( $bhs_h_text ) ) {
+		continue;
+	}
+	$bhs_h_photo        = bethesda_child_hero_photo( $bhs_i );
+	$bhs_hero_slides[]  = array(
+		'label'    => $bhs_h_label,
+		'headline' => $bhs_h_head,
+		'text'     => $bhs_h_text,
+		'button'   => $bhs_h_btn,
+		'link'     => $bhs_h_link,
+		'photo'    => $bhs_h_photo['url'],
+		'sample'   => $bhs_h_photo['sample'],
+	);
+}
+if ( empty( $bhs_hero_slides ) ) {
+	$bhs_hero_defaults = bethesda_child_home_defaults();
+	$bhs_h_photo       = bethesda_child_hero_photo( 1 );
+	$bhs_hero_slides[] = array(
+		'label'    => $bhs_hero_defaults['bhs_hero1_label'],
+		'headline' => $bhs_hero_defaults['bhs_hero1_headline'],
+		'text'     => $bhs_hero_defaults['bhs_hero1_text'],
+		'button'   => $bhs_hero_defaults['bhs_hero1_button'],
+		'link'     => $bhs_hero_defaults['bhs_hero1_link'],
+		'photo'    => $bhs_h_photo['url'],
+		'sample'   => $bhs_h_photo['sample'],
+	);
+}
+$bhs_hero_count = count( $bhs_hero_slides );
+
 $bhs_announce_text = bethesda_child_mod( 'bhs_announce_text' );
 $bhs_announce_date = bethesda_child_mod( 'bhs_announce_date' );
 $bhs_announce_link = bethesda_child_mod( 'bhs_announce_link' );
@@ -258,42 +295,75 @@ if ( function_exists( 'wp_body_open' ) ) {
 </div>
 <?php endif; ?>
 
-<section class="bhs-hero">
-	<div class="bhs-wrap">
-		<div class="bhs-hero-text">
-			<span class="bhs-eyebrow"><span class="bhs-dot"></span><?php esc_html_e( 'Trusted Healthcare in Soroti', 'bethesda-child' ); ?></span>
-			<h1><?php echo esc_html__( 'Your health,', 'bethesda-child' ); ?><br><?php echo wp_kses( __( 'in <em>caring</em> hands.', 'bethesda-child' ), array( 'em' => array() ) ); ?></h1>
-			<p class="bhs-lead"><?php esc_html_e( 'Bethesda Hospital Soroti offers quality medical care close to home. From maternity and surgery to dental and physiotherapy, our team is here for you and your family.', 'bethesda-child' ); ?></p>
-			<div class="bhs-actions">
-				<a class="bhs-btn bhs-btn-red" href="<?php echo esc_url( $bhs_book_url ); ?>">
-					<?php bethesda_child_icon( 'calendar' ); ?><?php esc_html_e( 'Book Appointment', 'bethesda-child' ); ?>
-				</a>
-				<a class="bhs-btn bhs-btn-outline" href="#services">
-					<?php esc_html_e( 'Our Services', 'bethesda-child' ); ?><?php bethesda_child_icon( 'arrow' ); ?>
-				</a>
-			</div>
-			<div class="bhs-mini">
-				<div class="bhs-m">
-					<span class="bhs-ic"><?php bethesda_child_icon( 'clock' ); ?></span>
-					<span><b><?php esc_html_e( '24/7 Emergency', 'bethesda-child' ); ?></b><small><?php esc_html_e( 'Ambulance on call', 'bethesda-child' ); ?></small></span>
-				</div>
-				<div class="bhs-m">
-					<span class="bhs-ic"><?php bethesda_child_icon( 'heart' ); ?></span>
-					<span><b><?php esc_html_e( 'All Ages Welcome', 'bethesda-child' ); ?></b><small><?php esc_html_e( 'Family care', 'bethesda-child' ); ?></small></span>
-				</div>
-			</div>
+<section class="bhs-hero" data-bhs-hero data-bhs-interval="6000" data-bhs-pause-label="<?php esc_attr_e( 'Pause slideshow', 'bethesda-child' ); ?>" data-bhs-play-label="<?php esc_attr_e( 'Play slideshow', 'bethesda-child' ); ?>" aria-roledescription="<?php esc_attr_e( 'Slideshow', 'bethesda-child' ); ?>" aria-label="<?php esc_attr_e( 'Bethesda Hospital Soroti highlights', 'bethesda-child' ); ?>">
+	<div class="bhs-hero-slides" aria-hidden="true">
+		<?php foreach ( $bhs_hero_slides as $bhs_k => $bhs_s ) : ?>
+		<div class="bhs-hero-slide<?php echo ( 0 === $bhs_k ) ? ' bhs-active' : ''; ?>" data-bhs-slide="<?php echo esc_attr( $bhs_k ); ?>">
+			<?php if ( 0 === $bhs_k ) : ?>
+				<img class="bhs-hero-img" src="<?php echo esc_url( $bhs_s['photo'] ); ?>" alt="" width="1392" height="752" fetchpriority="high" decoding="async">
+			<?php else : ?>
+				<img class="bhs-hero-img" data-bhs-src="<?php echo esc_url( $bhs_s['photo'] ); ?>" alt="" width="1392" height="752" decoding="async">
+			<?php endif; ?>
+			<span class="bhs-hero-shade"></span>
+			<?php if ( $bhs_s['sample'] ) : ?>
+				<span class="bhs-hero-sample"><?php esc_html_e( 'Sample photo: replace', 'bethesda-child' ); ?></span>
+			<?php endif; ?>
 		</div>
-		<div class="bhs-hero-visual">
-			<div class="bhs-blob bhs-blob-green"></div>
-			<div class="bhs-photo"><img src="<?php echo esc_url( $bhs_hero ); ?>" alt="<?php esc_attr_e( 'Doctor with a patient at Bethesda Hospital Soroti', 'bethesda-child' ); ?>" width="1179" height="839"></div>
-			<div class="bhs-blob"></div>
-			<div class="bhs-float-badge"><span class="bhs-pulse"></span><?php esc_html_e( 'Open for Outpatients', 'bethesda-child' ); ?></div>
-			<div class="bhs-float-card">
-				<span class="bhs-fc-ic"><?php bethesda_child_icon( 'phone' ); ?></span>
-				<span><b><?php esc_html_e( 'Need help now?', 'bethesda-child' ); ?></b><small><a href="tel:<?php echo esc_attr( $bhs_phone_raw ); ?>"><?php echo esc_html( $bhs_phone ); ?></a></small></span>
+		<?php endforeach; ?>
+	</div>
+
+	<div class="bhs-wrap bhs-hero-inner">
+		<div class="bhs-hero-panels">
+			<?php foreach ( $bhs_hero_slides as $bhs_k => $bhs_s ) : ?>
+			<div class="bhs-hero-panel<?php echo ( 0 === $bhs_k ) ? ' bhs-active' : ''; ?>" data-bhs-panel="<?php echo esc_attr( $bhs_k ); ?>" role="group" aria-roledescription="<?php esc_attr_e( 'Slide', 'bethesda-child' ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: 1: slide number, 2: total slides. */ __( 'Slide %1$d of %2$d', 'bethesda-child' ), $bhs_k + 1, $bhs_hero_count ) ); ?>">
+				<?php if ( '' !== trim( $bhs_s['label'] ) ) : ?>
+					<span class="bhs-eyebrow"><span class="bhs-dot"></span><?php echo esc_html( $bhs_s['label'] ); ?></span>
+				<?php endif; ?>
+				<?php if ( '' !== trim( $bhs_s['headline'] ) ) : ?>
+					<?php if ( 0 === $bhs_k ) : ?>
+						<h1 class="bhs-hero-title"><?php echo wp_kses( $bhs_s['headline'], array( 'br' => array(), 'em' => array() ) ); ?></h1>
+					<?php else : ?>
+						<h2 class="bhs-hero-title"><?php echo wp_kses( $bhs_s['headline'], array( 'br' => array(), 'em' => array() ) ); ?></h2>
+					<?php endif; ?>
+				<?php endif; ?>
+				<?php if ( '' !== trim( $bhs_s['text'] ) ) : ?>
+					<p class="bhs-lead"><?php echo esc_html( $bhs_s['text'] ); ?></p>
+				<?php endif; ?>
+				<?php if ( '' !== trim( $bhs_s['button'] ) && '' !== trim( $bhs_s['link'] ) ) : ?>
+				<div class="bhs-actions">
+					<a class="bhs-btn bhs-btn-red" href="<?php echo esc_url( $bhs_s['link'] ); ?>">
+						<?php bethesda_child_icon( 'arrow' ); ?><?php echo esc_html( $bhs_s['button'] ); ?>
+					</a>
+				</div>
+				<?php endif; ?>
 			</div>
+			<?php endforeach; ?>
+		</div>
+
+		<div class="bhs-hero-help">
+			<span class="bhs-fc-ic" aria-hidden="true"><?php bethesda_child_icon( 'phone' ); ?></span>
+			<span>
+				<b><?php esc_html_e( 'Need help now?', 'bethesda-child' ); ?></b>
+				<small><a href="tel:<?php echo esc_attr( $bhs_phone_raw ); ?>"><?php echo esc_html( $bhs_phone ); ?></a></small>
+			</span>
 		</div>
 	</div>
+
+	<?php if ( $bhs_hero_count > 1 ) : ?>
+	<div class="bhs-hero-controls">
+		<div class="bhs-wrap">
+			<div class="bhs-hero-dots" role="group" aria-label="<?php esc_attr_e( 'Choose a slide', 'bethesda-child' ); ?>">
+				<?php foreach ( $bhs_hero_slides as $bhs_k => $bhs_s ) : ?>
+				<button type="button" class="bhs-hero-dot" data-bhs-dot="<?php echo esc_attr( $bhs_k ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: 1: slide number, 2: total slides. */ __( 'Show slide %1$d of %2$d', 'bethesda-child' ), $bhs_k + 1, $bhs_hero_count ) ); ?>"<?php echo ( 0 === $bhs_k ) ? ' aria-current="true"' : ''; ?>></button>
+				<?php endforeach; ?>
+			</div>
+			<button type="button" class="bhs-hero-pause" aria-pressed="false" aria-label="<?php esc_attr_e( 'Pause slideshow', 'bethesda-child' ); ?>">
+				<svg class="bhs-ico-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+				<svg class="bhs-ico-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5v14l11-7z"/></svg>
+			</button>
+		</div>
+	</div>
+	<?php endif; ?>
 </section>
 
 <div class="bhs-infostrip">
